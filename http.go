@@ -4,65 +4,33 @@
 package gfx
 
 import (
+	"errors"
 	"image"
-	"net/http"
-	"time"
 )
 
-// HTTP is the HTTP client and user agent used by the gfx package.
-type HTTP struct {
-	*http.Client
-	UserAgent string
+// Local fork: the upstream file imports net/http to provide convenience
+// functions (Get, GetPNG, GetImage, GetTileset) that are not needed.
+// Replacing them with error-returning stubs avoids pulling net/http,
+// crypto/tls and their transitive dependencies into the binary.
+
+var errNetDisabled = errors.New("gfx: network functions disabled in this build")
+
+// Get is a no-op stub returning an error.
+func Get(rawurl string) ([]byte, error) {
+	return nil, errNetDisabled
 }
 
-// HTTPClient is the default client used by Get/GetPNG/GetTileset, etc.
-var HTTPClient = HTTP{
-	Client: &http.Client{
-		Timeout: 30 * time.Second,
-	},
-	UserAgent: "gfx.HTTPClient",
-}
-
-// Get performs a HTTP GET request using the DefaultClient.
-func Get(rawurl string) (*http.Response, error) {
-	req, err := http.NewRequest(http.MethodGet, rawurl, nil)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Set("User-Agent", HTTPClient.UserAgent)
-
-	return HTTPClient.Do(req)
-}
-
-// GetPNG retrieves a remote PNG using DefaultClient
+// GetPNG is a no-op stub returning an error.
 func GetPNG(rawurl string) (image.Image, error) {
-	resp, err := Get(rawurl)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	return DecodePNG(resp.Body)
+	return nil, errNetDisabled
 }
 
-// GetImage retrieves a remote image using DefaultClient
+// GetImage is a no-op stub returning an error.
 func GetImage(rawurl string) (image.Image, error) {
-	resp, err := Get(rawurl)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	return DecodeImage(resp.Body)
+	return nil, errNetDisabled
 }
 
-// GetTileset retrieves a remote tileset using GetPNG.
+// GetTileset is a no-op stub returning an error.
 func GetTileset(p Palette, tileSize image.Point, rawurl string) (*Tileset, error) {
-	m, err := GetPNG(rawurl)
-	if err != nil {
-		return nil, err
-	}
-
-	return NewTilesetFromImage(p, tileSize, m), nil
+	return nil, errNetDisabled
 }

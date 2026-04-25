@@ -1,6 +1,6 @@
 package main
 
-import "github.com/peterhellberg/gfx"
+import "github.com/xyproto/gfx"
 
 func main() {
 	for size, paletteLookup := range gfx.PalettesByNumberOfColors {

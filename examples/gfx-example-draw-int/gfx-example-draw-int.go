@@ -1,6 +1,6 @@
 package main
 
-import "github.com/peterhellberg/gfx"
+import "github.com/xyproto/gfx"
 
 func main() {
 	m := gfx.NewImage(160, 128, gfx.ColorTransparent)
